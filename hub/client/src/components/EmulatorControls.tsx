@@ -1,15 +1,16 @@
 import { ActionIcon, Button, Group, Menu, Tooltip } from '@mantine/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TbCheck, TbChevronDown, TbPlayerPlay, TbPlayerStop } from 'react-icons/tb';
 import { api } from '~/api/client.js';
-import { qAndroidEmulator, qDoctor, queryRoots } from '~/api/queries.js';
+import { qAndroidEmulator, queryRoots } from '~/api/queries.js';
 import { toast } from '~/components/Toast.js';
 import { useT } from '~/i18n/index.js';
 import { usePreferences } from '~/stores/hub.js';
 
 const WATCH_POLL_MS = 3_000;
-const WATCH_WINDOW_MS = 120_000;
+const IDLE_POLL_MS = 10_000;
+const WATCH_WINDOW_MS = 300_000;
 
 export function EmulatorControls({ size = 'compact-xs' }: { size?: 'compact-xs' | 'xs' }) {
   const t = useT();
@@ -21,14 +22,25 @@ export function EmulatorControls({ size = 'compact-xs' }: { size?: 'compact-xs' 
   const status = data && Array.isArray(data.avds) ? data : undefined;
   const running = status?.running ?? [];
   const watching = Date.now() < watchUntil;
-  const poll = watching ? WATCH_POLL_MS : false;
-  useQuery({ ...qAndroidEmulator(), refetchInterval: poll });
-  useQuery({ ...qDoctor(), refetchInterval: poll });
+  useQuery({
+    ...qAndroidEmulator(),
+    refetchInterval: watching ? WATCH_POLL_MS : IDLE_POLL_MS,
+  });
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: [queryRoots.androidEmulator] });
     queryClient.invalidateQueries({ queryKey: [queryRoots.doctor] });
   };
+  const runningKey = running.map((e) => e.serial).join(',');
+  const lastRunningKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (!status) return;
+    if (lastRunningKey.current !== null && lastRunningKey.current !== runningKey) {
+      setWatchUntil(0);
+      queryClient.invalidateQueries({ queryKey: [queryRoots.doctor] });
+    }
+    lastRunningKey.current = runningKey;
+  }, [status, runningKey, queryClient]);
   const start = useMutation({
     mutationFn: (avd: string) => api.post('/api/android-emulator/start', { avd }),
     onSuccess: (_data, avd) => {

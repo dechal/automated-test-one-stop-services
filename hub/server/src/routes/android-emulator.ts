@@ -1,9 +1,17 @@
 import type { FastifyInstance } from 'fastify';
 import { emulatorStatus, startEmulator, stopEmulators } from '../services/android-emulator.js';
-import { markServiceTransition } from '../services/doctor.js';
+import { invalidateDoctorCache, markServiceTransition } from '../services/doctor.js';
+
+let lastRunningKey: string | null = null;
 
 export default async function androidEmulatorRoutes(app: FastifyInstance): Promise<void> {
-  app.get('/api/android-emulator', async () => emulatorStatus());
+  app.get('/api/android-emulator', async () => {
+    const status = await emulatorStatus();
+    const runningKey = status.running.map((e) => e.serial).join(',');
+    if (lastRunningKey !== null && lastRunningKey !== runningKey) invalidateDoctorCache();
+    lastRunningKey = runningKey;
+    return status;
+  });
 
   app.post<{ Body: { avd?: string } }>('/api/android-emulator/start', async (req, reply) => {
     const avd = req.body?.avd?.trim() ?? '';
