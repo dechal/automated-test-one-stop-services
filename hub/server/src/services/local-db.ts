@@ -21,6 +21,7 @@ const ADDED_RUN_REQUEST_COLUMNS = [
   'req_clone_report_name',
   'req_clone_report_dir',
   'req_env_profile_id',
+  'req_plugins',
 ] as const;
 
 /**

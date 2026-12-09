@@ -9,10 +9,12 @@ import {
   TbFolderShare,
   TbNotesOff,
   TbTerminal2,
+  TbPlug,
   TbVolumeOff,
 } from 'react-icons/tb';
 import { StatTooltip } from '~/components/StatTooltip.js';
 import { useT } from '~/i18n/index.js';
+import { useActivePlugins } from '~/plugins/registry.js';
 
 const ICON_SIZE = 14;
 const BADGE_SIZE = 22;
@@ -29,6 +31,7 @@ interface ConfigBadge {
 
 export function ScheduleConfigBadges({ config }: { config: RunRequest }) {
   const t = useT();
+  const activePlugins = useActivePlugins();
   const now = new Date();
   const badges: ConfigBadge[] = [];
 
@@ -70,6 +73,16 @@ export function ScheduleConfigBadges({ config }: { config: RunRequest }) {
       color: 'orange',
       label: t('run.discardReport'),
       title: t('run.discardReport'),
+    });
+  }
+  for (const plugin of activePlugins.filter((p) => config.plugins?.includes(p.id))) {
+    const Icon = plugin.icon ?? TbPlug;
+    badges.push({
+      key: `plugin-${plugin.id}`,
+      icon: <Icon size={ICON_SIZE} />,
+      color: 'grape',
+      label: `${t('plugins.sendTo')} ${plugin.info.title}`,
+      title: plugin.info.title,
     });
   }
   if (config.noTrack) {

@@ -1,6 +1,7 @@
 import { cloneReportConfigError, type FailedRunSelection, type RunRequest } from '@hub/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { SAFE_ID } from '../lib/safe-id.js';
 import { buildTaskCommand } from '../services/command-builder.js';
 import { getEnabledToolIds } from '../services/manifest-registry.js';
 import { pneByRun, reportEntryByRun, severityByRun } from '../services/reports.js';
@@ -29,6 +30,7 @@ const runRequestSchema = z.object({
   discardReport: z.boolean().optional(),
   cloneReportName: z.string().optional(),
   cloneReportDir: z.string().optional(),
+  plugins: z.array(z.string().regex(SAFE_ID)).optional(),
   envProfileId: z.string().optional(),
   section: z.string().optional(),
   performanceType: z

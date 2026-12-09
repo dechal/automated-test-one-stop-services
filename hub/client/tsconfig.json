@@ -15,8 +15,10 @@
     "noEmit": true,
     "paths": {
       "@hub/shared": ["../shared/src/index.ts"],
-      "~/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      "@hub/plugin-client": ["./src/plugins/sdk.ts"],
+      "*": ["./node_modules/@types/*", "./node_modules/*"]
     }
   },
-  "include": ["src/**/*", "vite-env.d.ts"]
+  "include": ["src/**/*", "vite-env.d.ts", "../plugins/*/client/**/*", "../plugins/*/shared/**/*"]
 }

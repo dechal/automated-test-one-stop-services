@@ -91,6 +91,7 @@ scripts/manifests/data/pipeline.json
 # =============================================================================
 tools/*/
 !tools/tool-template-example/
+hub/plugins/*/
 ~$*.*
 .playwright-cli
 .playwright-mcp

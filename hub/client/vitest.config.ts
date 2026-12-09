@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
+import { hubPluginAliases, hubPluginDeps } from './hub-plugins.config';
 import { defineConfig } from 'vitest/config';
 
 // Mirror the `import.meta.env.VITE_APP_VERSION` define from vite.config.ts so any
@@ -11,7 +12,7 @@ const { version } = JSON.parse(readFileSync(path.resolve(__dirname, 'package.jso
 };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), hubPluginDeps(__dirname)],
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(version),
   },
@@ -19,6 +20,7 @@ export default defineConfig({
     alias: {
       '~': path.resolve(__dirname, 'src'),
       '@hub/shared': path.resolve(__dirname, '../shared/src/index.ts'),
+      ...hubPluginAliases(__dirname),
     },
   },
   test: {

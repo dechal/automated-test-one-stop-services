@@ -17,6 +17,7 @@ import type {
   RemotesListResponse,
   ReportDestination,
   RunCompareResult,
+  HubPluginInfo,
   RunRecord,
   ScheduleEntry,
   TagsResponse,
@@ -337,6 +338,7 @@ export const queryRoots = {
   cleanupHistory: 'cleanup-history',
   webhooks: 'webhooks',
   reportDestinations: 'report-destinations',
+  plugins: 'plugins',
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -348,6 +350,12 @@ export const qBookmarks = () =>
   queryOptions({
     queryKey: [queryRoots.bookmarks] as const,
     queryFn: () => api.get<BookmarkWithStatus[]>('/api/bookmarks'),
+  });
+
+export const qPlugins = () =>
+  queryOptions({
+    queryKey: [queryRoots.plugins] as const,
+    queryFn: () => api.get<HubPluginInfo[]>('/api/plugins'),
   });
 
 export const qReportDestinations = () =>

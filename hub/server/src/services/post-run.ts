@@ -10,6 +10,7 @@ import {
 } from '@hub/shared';
 import { OUTPUTS_DIR } from '../config.js';
 import { removeDirWithRetryAsync } from './fs-remove.js';
+import { runPluginRunHooks } from './hub-plugins.js';
 import { isUnder } from './path-guard.js';
 import { invalidateReportsCache } from './reports.js';
 import { runner } from './runner.js';
@@ -148,6 +149,7 @@ export async function runPostRunSteps(record: RunRecord): Promise<void> {
   }
 
   if (!silent && reportPath) await syncDocsForRun(record, reportPath);
+  await runPluginRunHooks(record, reportPath);
   if (discard && reportPath) await discardReportDir(reportPath, record.outputStamp);
   const cloneTemplate = record.request.cloneReportName;
   if (!discard && reportPath && cloneTemplate) {

@@ -16,8 +16,9 @@
     "paths": {
       "@hub/shared": ["../shared/src/index.ts"],
       "@server/*": ["./src/*"],
-      "@manifests/*": ["../../scripts/manifests/*"]
+      "@manifests/*": ["../../scripts/manifests/*"],
+      "@hub/plugin-server": ["./src/plugin-sdk.ts"]
     }
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*", "../plugins/*/server/**/*", "../plugins/*/shared/**/*"]
 }

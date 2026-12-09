@@ -57,6 +57,7 @@ import { useRunSocket } from '~/hooks/useRunSocket.js';
 import { useRunTerminal } from '~/hooks/useRunTerminal.js';
 import { useTools } from '~/hooks/useTools.js';
 import { useT } from '~/i18n/index.js';
+import { PluginRunOptions, selectedPlugins } from '~/plugins/registry.js';
 import { usePreferences } from '~/stores/hub.js';
 import { recordingTerminal, useRunSessions, useSessionField } from '~/stores/navigation.js';
 import { buildEnvOptions, ENV_CURRENT, resolveDefaultEnv } from '~/utils/env-options.js';
@@ -174,6 +175,11 @@ export const RunSession = forwardRef<SessionRef, RunSessionProps>(function RunSe
     sessionId,
     'cloneReportDir',
     initialConfig?.cloneReportDir ?? '',
+  );
+  const [plugins, setPlugins] = useSessionField(
+    sessionId,
+    'plugins',
+    initialConfig?.plugins ?? [],
   );
   const cloneActive = cloneReport && !silent && !discardReport;
   const cloneFields = {
@@ -615,6 +621,7 @@ export const RunSession = forwardRef<SessionRef, RunSessionProps>(function RunSe
       // config then reads as exactly one intent.
       discardReport: discardReport && !silent,
       ...cloneFields,
+      plugins: selectedPlugins(plugins, silent),
       envProfileId: envProfileId !== ENV_CURRENT ? envProfileId : undefined,
       section: sectionAxis ? section : undefined,
       performanceType: sectionAxis ? perfType : undefined,
@@ -712,6 +719,7 @@ export const RunSession = forwardRef<SessionRef, RunSessionProps>(function RunSe
       silent,
       discardReport: discardReport && !silent,
       ...cloneFields,
+      plugins: selectedPlugins(plugins, silent),
       envProfileId: envProfileId !== ENV_CURRENT ? envProfileId : undefined,
       section: sectionAxis ? section : undefined,
       performanceType: sectionAxis ? perfType : undefined,
@@ -1005,6 +1013,14 @@ export const RunSession = forwardRef<SessionRef, RunSessionProps>(function RunSe
                 setCloneReportName={setCloneReportName}
                 cloneReportDir={cloneReportDir}
                 setCloneReportDir={setCloneReportDir}
+                pluginOptions={
+                  <PluginRunOptions
+                    target={{ tool, type: effectiveType, project }}
+                    selected={plugins}
+                    disabled={isRunning || silent}
+                    onChange={setPlugins}
+                  />
+                }
               />
             </Stack>
           )}

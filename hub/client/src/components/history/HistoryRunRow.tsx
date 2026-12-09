@@ -6,6 +6,7 @@ import { PassScoreCell } from '~/components/PassScoreCell.js';
 import { RunStatusBadge } from '~/components/RunStatusBadge.js';
 import { TagQueryTooltip } from '~/components/TagQueryTooltip.js';
 import { useT } from '~/i18n/index.js';
+import { PluginRunBadges, PluginRunMenuItems } from '~/plugins/registry.js';
 import { formatAbsolute, formatDurationBetween, formatRelative } from '~/utils/datetime.js';
 import { formatCompactNumber } from '~/utils/format-number.js';
 import { formatPneBreakdown } from '~/utils/run-status.js';
@@ -53,7 +54,10 @@ export function HistoryRunRow({
         {/* Same outcome vocabulary as Reports: a run whose tests
             failed and a run that never produced a result are
             different problems and must not read alike. */}
-        <RunStatusBadge status={r.status} summary={r.summary} />
+        <Group gap={4} wrap="nowrap">
+          <RunStatusBadge status={r.status} summary={r.summary} />
+          <PluginRunBadges run={r} />
+        </Group>
       </Table.Td>
       {/* Tool / mode / trigger are context, not signals. As pills
           they gave every row five coloured chips and nothing stood
@@ -231,6 +235,7 @@ export function HistoryRunRow({
                   {t('history.rerunFailed')}
                 </Menu.Item>
               )}
+              <PluginRunMenuItems run={r} />
               <Menu.Item
                 leftSection={<TbCopy size={14} />}
                 onClick={() => handleCopyCommand(r.command)}

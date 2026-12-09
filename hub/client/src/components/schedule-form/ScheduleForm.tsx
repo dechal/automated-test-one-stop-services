@@ -49,6 +49,7 @@ import {
 import { useTagScope } from '~/hooks/useTagScope.js';
 import { useTools } from '~/hooks/useTools.js';
 import { useI18nStore, useT } from '~/i18n/index.js';
+import { PluginRunOptions, selectedPlugins } from '~/plugins/registry.js';
 import { DEFAULT_TOOL, usePreferences } from '~/stores/hub.js';
 import { formatNextRun, humanizeCron } from '~/utils/cron.js';
 import { buildEnvOptions, ENV_CURRENT, resolveDefaultEnv } from '~/utils/env-options.js';
@@ -142,6 +143,7 @@ export function ScheduleForm({
     noTrack: false,
     silent: false,
     discardReport: false,
+    plugins: [] as string[],
     cloneReport: false,
     cloneReportName: '',
     cloneReportDir: '',
@@ -169,6 +171,7 @@ export function ScheduleForm({
   const [noTrack, setNoTrack] = useState(defaults.noTrack);
   const [silent, setSilent] = useState(defaults.silent);
   const [discardReport, setDiscardReport] = useState(defaults.discardReport);
+  const [plugins, setPlugins] = useState<string[]>(defaults.plugins);
   const [cloneReport, setCloneReport] = useState(defaults.cloneReport);
   const [cloneReportName, setCloneReportName] = useState(defaults.cloneReportName);
   const [cloneReportDir, setCloneReportDir] = useState(defaults.cloneReportDir);
@@ -198,6 +201,7 @@ export function ScheduleForm({
     setNoTrack(schedule.config.noTrack ?? false);
     setSilent(fromConfigSilent(schedule.config));
     setDiscardReport(schedule.config.discardReport ?? false);
+    setPlugins(schedule.config.plugins ?? []);
     setCloneReport(Boolean(schedule.config.cloneReportName));
     setCloneReportName(schedule.config.cloneReportName ?? defaults.cloneReportName);
     setCloneReportDir(schedule.config.cloneReportDir ?? defaults.cloneReportDir);
@@ -226,6 +230,7 @@ export function ScheduleForm({
     setNoTrack(duplicateFrom.config.noTrack ?? false);
     setSilent(fromConfigSilent(duplicateFrom.config));
     setDiscardReport(duplicateFrom.config.discardReport ?? false);
+    setPlugins(duplicateFrom.config.plugins ?? []);
     setCloneReport(Boolean(duplicateFrom.config.cloneReportName));
     setCloneReportName(duplicateFrom.config.cloneReportName ?? defaults.cloneReportName);
     setCloneReportDir(duplicateFrom.config.cloneReportDir ?? defaults.cloneReportDir);
@@ -254,6 +259,7 @@ export function ScheduleForm({
     setNoTrack(defaults.noTrack);
     setSilent(defaults.silent);
     setDiscardReport(defaults.discardReport);
+    setPlugins(defaults.plugins);
     setCloneReport(defaults.cloneReport);
     setCloneReportName(defaults.cloneReportName);
     setCloneReportDir(defaults.cloneReportDir);
@@ -369,6 +375,7 @@ export function ScheduleForm({
     setNoTrack(config.noTrack ?? false);
     setSilent(fromConfigSilent(config));
     setDiscardReport(config.discardReport ?? false);
+    setPlugins(config.plugins ?? []);
     setSection(config.section ?? '');
     setPerfType(config.performanceType ?? 'LOAD');
     const selection = parseTagExpression(config.tool, config.tag);
@@ -406,6 +413,7 @@ export function ScheduleForm({
       discardReport: discardReport && !silent ? true : undefined,
       cloneReportName: cloneActive ? cloneReportName : undefined,
       cloneReportDir: cloneActive && cloneReportDir.trim() ? cloneReportDir.trim() : undefined,
+      plugins: kind === 'tool' ? selectedPlugins(plugins, silent) : undefined,
       section: sectionAxis ? section || undefined : undefined,
       performanceType: sectionAxis ? perfType : undefined,
     };
@@ -709,6 +717,7 @@ export function ScheduleForm({
                     noTrack: noTrack || undefined,
                     silent: toConfigSilent(silent),
                     discardReport: discardReport && !silent ? true : undefined,
+                    plugins: selectedPlugins(plugins, silent),
                     section: sectionAxis ? section || undefined : undefined,
                     performanceType: sectionAxis ? perfType : undefined,
                   })}
@@ -783,6 +792,14 @@ export function ScheduleForm({
                   onChange={(e) => setDiscardReport(e.currentTarget.checked)}
                 />
               </Tooltip>
+              {kind === 'tool' && (
+                <PluginRunOptions
+                  target={{ tool, type: effectiveType, project }}
+                  selected={plugins}
+                  disabled={silent}
+                  onChange={setPlugins}
+                />
+              )}
             </Group>
             {kind === 'tool' && (
               <CloneReportField

@@ -15,6 +15,7 @@ export function bookmarkConfigKey(c: RunRequest): string {
     c.noTrack === true,
     c.silent === true,
     c.discardReport === true,
+    [...(c.plugins ?? [])].sort(),
     c.envProfileId ?? '',
     c.section ?? '',
     c.performanceType ?? '',
@@ -71,6 +72,7 @@ export interface RunRequest {
   discardReport?: boolean;
   cloneReportName?: string;
   cloneReportDir?: string;
+  plugins?: string[];
   envProfileId?: string;
   // k6-only
   section?: string;

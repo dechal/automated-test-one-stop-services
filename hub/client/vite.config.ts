@@ -1,6 +1,7 @@
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
+import { hubPluginAliases, hubPluginDeps } from './hub-plugins.config';
 import { defineConfig } from 'vite';
 
 // Single source of truth for the version shown in the UI (Settings → About):
@@ -66,7 +67,7 @@ function pickChunk(id: string): string | undefined {
 }
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), hubPluginDeps(__dirname)],
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(version),
   },
@@ -74,6 +75,7 @@ export default defineConfig({
     alias: {
       '~': path.resolve(__dirname, 'src'),
       '@hub/shared': path.resolve(__dirname, '../shared/src/index.ts'),
+      ...hubPluginAliases(__dirname),
     },
   },
   build: {

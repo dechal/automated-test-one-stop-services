@@ -6,12 +6,13 @@ export default defineConfig({
     alias: [
       { find: '@hub/shared', replacement: path.resolve(__dirname, '../shared/src/index.ts') },
       { find: /^@server\//, replacement: `${path.resolve(__dirname, 'src')}/` },
+      { find: '@hub/plugin-server', replacement: path.resolve(__dirname, 'src/plugin-sdk.ts') },
     ],
   },
   test: {
     // single-run (non-watch) is enforced via the `vitest run` script
     environment: 'node',
     globals: true,
-    include: ['src/**/*.{test,spec}.ts'],
+    include: ['src/**/*.{test,spec}.ts', '../plugins/*/server/**/*.{test,spec}.ts'],
   },
 });

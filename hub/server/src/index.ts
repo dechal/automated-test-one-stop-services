@@ -23,6 +23,7 @@ import { appiumServer } from './services/appium-server.js';
 import { getDb } from './services/db.js';
 import { isDockerRunning } from './services/docker.js';
 import { historyStore } from './services/history-store.js';
+import { loadPlugins } from './services/hub-plugins.js';
 import { flushPersistence } from './services/persistence.js';
 import { startPostRunPipeline } from './services/post-run.js';
 import { runner } from './services/runner.js';
@@ -120,6 +121,8 @@ async function main(): Promise<void> {
    * drop a new file in routes/ with `export default async function (app) {...}`.
    * The runtime picks the right extension so we never double-register.
    */
+  await loadPlugins(app);
+
   const ext = autoloadExtension();
   await app.register(autoload, {
     dir: ROUTES_DIR,

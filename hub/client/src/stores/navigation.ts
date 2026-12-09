@@ -89,6 +89,7 @@ export interface RunSessionState {
   cloneReport: boolean;
   cloneReportName: string;
   cloneReportDir: string;
+  plugins: string[];
   autoOpenReport: boolean;
   section: string;
   perfType: PerformanceType;

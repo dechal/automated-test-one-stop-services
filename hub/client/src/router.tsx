@@ -149,7 +149,14 @@ const webhooksRedirectRoute = createRoute({
   pendingComponent: ListPending,
 });
 
-const SETTINGS_CATEGORIES = ['general', 'execution', 'notifications', 'data', 'system'] as const;
+const SETTINGS_CATEGORIES = [
+  'general',
+  'execution',
+  'notifications',
+  'plugins',
+  'data',
+  'system',
+] as const;
 type SettingsCat = (typeof SETTINGS_CATEGORIES)[number];
 
 export const settingsRoute = createRoute({

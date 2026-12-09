@@ -23,6 +23,7 @@ export * from './domains/report-clone.js';
 export * from './domains/reports.js';
 export * from './domains/run-summary.js';
 export * from './domains/runs.js';
+export * from './domains/hub-plugins.js';
 export * from './domains/schedules.js';
 export * from './domains/severity-score.js';
 export * from './domains/system.js';

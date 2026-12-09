@@ -29,6 +29,7 @@ export const RUN_REQUEST_COLUMNS = [
   'req_discard_report',
   'req_clone_report_name',
   'req_clone_report_dir',
+  'req_plugins',
   'req_env_profile_id',
   'req_section',
   'req_performance_type',
@@ -49,6 +50,7 @@ export function runRequestValues(r: RunRequest): SqlValue[] {
     boolCol(r.discardReport),
     strCol(r.cloneReportName),
     strCol(r.cloneReportDir),
+    strCol(r.plugins?.length ? JSON.stringify(r.plugins) : undefined),
     strCol(r.envProfileId),
     strCol(r.section),
     strCol(r.performanceType),
@@ -70,8 +72,20 @@ export function readRunRequest(row: Row): RunRequest {
     discardReport: readBool(row.req_discard_report),
     cloneReportName: readStr(row.req_clone_report_name),
     cloneReportDir: readStr(row.req_clone_report_dir),
+    plugins: readPlugins(row.req_plugins),
     envProfileId: readStr(row.req_env_profile_id),
     section: readStr(row.req_section),
     performanceType: readStr(row.req_performance_type) as PerformanceType | undefined,
   };
+}
+
+function readPlugins(value: SqlValue | undefined): string[] | undefined {
+  const raw = readStr(value);
+  if (!raw) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : undefined;
+  } catch {
+    return undefined;
+  }
 }

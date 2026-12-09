@@ -18,6 +18,8 @@ export const SCRIPTS_DIR = path.join(WORKSPACE_ROOT, 'scripts');
  */
 export const SERVER_PKG_DIR = path.join(here, '..');
 
+export const HUB_PLUGINS_DIR = path.join(SERVER_PKG_DIR, '..', 'plugins');
+
 /**
  * Directory holding Hub runtime data (the Local_DB file). Resolves to
  * `hub/server/data`.

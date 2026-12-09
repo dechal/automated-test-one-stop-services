@@ -7,6 +7,7 @@ import {
   TbDatabase,
   TbInfoCircle,
   TbPlayerPlay,
+  TbPlugConnected,
   TbServer,
   TbSettings,
 } from 'react-icons/tb';
@@ -19,6 +20,7 @@ import { ExecutionSettings } from '~/components/settings/ExecutionSettings.js';
 import { GeneralSettings } from '~/components/settings/GeneralSettings.js';
 import { NotificationSettings } from '~/components/settings/NotificationSettings.js';
 import { SystemSettings } from '~/components/settings/SystemSettings.js';
+import { PluginsSettings } from '~/components/settings/PluginsSettings.js';
 import { useHubUpdate } from '~/components/settings/useHubUpdate.js';
 import { toast } from '~/components/Toast';
 import { useHubUser, useSaveHubUser } from '~/hooks/useHubUser.js';
@@ -30,6 +32,7 @@ export type SettingsCategory =
   | 'general'
   | 'execution'
   | 'notifications'
+  | 'plugins'
   | 'data'
   | 'system'
   | 'about';
@@ -40,6 +43,11 @@ const CATEGORIES: { id: SettingsCategory; labelKey: TranslationKey; icon: ReactN
   { id: 'general', labelKey: 'settings.sectionGeneral', icon: <TbSettings size={18} /> },
   { id: 'execution', labelKey: 'settings.categoryExecution', icon: <TbPlayerPlay size={18} /> },
   { id: 'notifications', labelKey: 'settings.sectionNotifications', icon: <TbBell size={18} /> },
+  {
+    id: 'plugins',
+    labelKey: 'settings.categoryPlugins',
+    icon: <TbPlugConnected size={18} />,
+  },
   { id: 'data', labelKey: 'settings.sectionData', icon: <TbDatabase size={18} /> },
   { id: 'system', labelKey: 'settings.categorySystem', icon: <TbServer size={18} /> },
   { id: 'about', labelKey: 'settings.categoryAbout', icon: <TbInfoCircle size={18} /> },
@@ -167,6 +175,8 @@ export function SettingsPage() {
           )}
 
           {category === 'notifications' && <NotificationSettings />}
+
+          {category === 'plugins' && <PluginsSettings {...hubUpdate} />}
 
           {category === 'data' && (
             <DataSettings

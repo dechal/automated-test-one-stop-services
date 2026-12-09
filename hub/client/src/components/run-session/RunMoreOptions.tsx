@@ -10,6 +10,7 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core';
+import type { ReactNode } from 'react';
 import { RunStep } from '~/components/run-session/RunStep.js';
 import { CloneReportField } from '~/components/schedule-form/CloneReportField.js';
 import { useT } from '~/i18n/index.js';
@@ -50,6 +51,7 @@ export interface RunMoreOptionsProps {
   setCloneReportName: (value: string) => void;
   cloneReportDir: string;
   setCloneReportDir: (value: string) => void;
+  pluginOptions?: ReactNode;
 }
 
 export function RunMoreOptions({
@@ -88,6 +90,7 @@ export function RunMoreOptions({
   setCloneReportName,
   cloneReportDir,
   setCloneReportDir,
+  pluginOptions,
 }: RunMoreOptionsProps) {
   const t = useT();
   return (
@@ -213,6 +216,7 @@ export function RunMoreOptions({
             onChange={(e) => setAutoOpenReport(e.currentTarget.checked)}
           />
         </Tooltip>
+        {pluginOptions}
       </Group>
 
       <CloneReportField
