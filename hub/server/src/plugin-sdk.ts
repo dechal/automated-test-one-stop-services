@@ -4,6 +4,12 @@ import type { RunOutcome } from './services/results-json.js';
 
 export type { FastifyInstance, FastifyReply, RunOutcome, RunRecord };
 
+export interface RunArtifactFile {
+  name: string;
+  path: string;
+  size: number;
+}
+
 export interface HubPluginStore {
   load<T>(key: string, fallback: T): T;
   save(key: string, value: unknown): void;
@@ -13,6 +19,7 @@ export interface HubServerPluginContext {
   id: string;
   store: HubPluginStore;
   readRunOutcomes(reportPath: string | undefined): RunOutcome[] | null;
+  caseArtifacts(reportPath: string | undefined, outcome: RunOutcome): RunArtifactFile[];
   findRun(runId: string): RunRecord | undefined;
   reportPathOf(record: RunRecord): Promise<string | undefined>;
   renderDateTokens(template: string, date: Date): string;

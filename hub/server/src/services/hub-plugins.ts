@@ -9,14 +9,20 @@ import {
   parseTagSelection,
   type RunRecord,
   renderReportName,
+  runDirFromReportPath,
 } from '@hub/shared';
 import type { FastifyInstance } from 'fastify';
 import { HUB_PLUGINS_DIR } from '../config.js';
 import { SAFE_ID } from '../lib/safe-id.js';
-import type { HubServerPlugin, HubServerPluginContext } from '../plugin-sdk.js';
+import type {
+  HubServerPlugin,
+  HubServerPluginContext,
+  RunArtifactFile,
+} from '../plugin-sdk.js';
 import { runChild } from './exec.js';
 import { loadJson, saveJson } from './persistence.js';
-import { readRunResults } from './results-json.js';
+import { isUnderOutputs } from './path-guard.js';
+import { type RunOutcome, readRunResults } from './results-json.js';
 import { runner } from './runner.js';
 import { resolveReportPath } from './testcase-status-sync.js';
 
@@ -62,11 +68,38 @@ function discover(): { manifest: HubPluginManifest; dir: string }[] {
     });
 }
 
+const REPORT_SIBLINGS_SKIPPED: ReadonlySet<string> = new Set(['html-results', 'file-logs']);
+
+export function caseArtifacts(
+  reportPath: string | undefined,
+  outcome: RunOutcome,
+): RunArtifactFile[] {
+  const dirs = (outcome.artifactDirs ?? []).filter((d) => d === path.basename(d) && d !== '..');
+  if (!reportPath || dirs.length === 0 || !isUnderOutputs(reportPath)) return [];
+  const runDir = runDirFromReportPath(reportPath);
+  if (!fs.existsSync(runDir)) return [];
+  const files: RunArtifactFile[] = [];
+  for (const sibling of fs.readdirSync(runDir, { withFileTypes: true })) {
+    if (!sibling.isDirectory() || REPORT_SIBLINGS_SKIPPED.has(sibling.name)) continue;
+    for (const dir of dirs) {
+      const caseDir = path.join(runDir, sibling.name, dir);
+      if (!fs.existsSync(caseDir)) continue;
+      for (const entry of fs.readdirSync(caseDir, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const filePath = path.join(caseDir, entry.name);
+        files.push({ name: entry.name, path: filePath, size: fs.statSync(filePath).size });
+      }
+    }
+  }
+  return files;
+}
+
 function contextFor(id: string): HubServerPluginContext {
   return {
     id,
     store: { load: loadJson, save: saveJson },
     readRunOutcomes: (reportPath) => readRunResults(reportPath).outcomes,
+    caseArtifacts,
     findRun: (runId) => runner.getHistory().find((r) => r.id === runId),
     reportPathOf: resolveReportPath,
     renderDateTokens: (template, date) => renderReportName(template, date) ?? template,
