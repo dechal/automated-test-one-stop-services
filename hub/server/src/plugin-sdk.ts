@@ -20,6 +20,7 @@ export interface HubServerPluginContext {
   store: HubPluginStore;
   readRunOutcomes(reportPath: string | undefined): RunOutcome[] | null;
   caseArtifacts(reportPath: string | undefined, outcome: RunOutcome): RunArtifactFile[];
+  reportFiles(reportPath: string | undefined): RunArtifactFile[];
   findRun(runId: string): RunRecord | undefined;
   reportPathOf(record: RunRecord): Promise<string | undefined>;
   renderDateTokens(template: string, date: Date): string;

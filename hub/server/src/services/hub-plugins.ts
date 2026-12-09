@@ -70,6 +70,21 @@ function discover(): { manifest: HubPluginManifest; dir: string }[] {
 
 const REPORT_SIBLINGS_SKIPPED: ReadonlySet<string> = new Set(['html-results', 'file-logs']);
 
+const REPORT_EXTENSION = '.html';
+
+export function reportFiles(reportPath: string | undefined): RunArtifactFile[] {
+  if (!reportPath || !isUnderOutputs(reportPath) || !fs.existsSync(reportPath)) return [];
+  const dir = path.dirname(reportPath);
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isFile() && path.extname(e.name).toLowerCase() === REPORT_EXTENSION)
+    .map((e) => {
+      const filePath = path.join(dir, e.name);
+      return { name: e.name, path: filePath, size: fs.statSync(filePath).size };
+    })
+    .sort((a, b) => Number(b.path === reportPath) - Number(a.path === reportPath));
+}
+
 export function caseArtifacts(
   reportPath: string | undefined,
   outcome: RunOutcome,
@@ -100,6 +115,7 @@ function contextFor(id: string): HubServerPluginContext {
     store: { load: loadJson, save: saveJson },
     readRunOutcomes: (reportPath) => readRunResults(reportPath).outcomes,
     caseArtifacts,
+    reportFiles,
     findRun: (runId) => runner.getHistory().find((r) => r.id === runId),
     reportPathOf: resolveReportPath,
     renderDateTokens: (template, date) => renderReportName(template, date) ?? template,
